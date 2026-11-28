@@ -1,0 +1,101 @@
+
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+    <title>Edit Task | FocusMate</title>
+
+    <link rel="stylesheet"
+          href="{{ url_for('static', filename='style.css') }}">
+</head>
+
+<body>
+
+<div class="edit-page">
+
+    <div class="edit-panel">
+
+        <div class="brand">
+            <div class="brand-logo">F</div>
+            <h2>FocusMate</h2>
+        </div>
+
+        <p class="eyebrow">TASK MANAGEMENT</p>
+        <h1>Edit Your Task</h1>
+
+        <p class="subtitle">
+            Update your study task details.
+        </p>
+
+        {% if error %}
+            <p class="error-message">{{ error }}</p>
+        {% endif %}
+
+        <form method="POST" class="edit-form">
+
+            <label for="task">Task Name</label>
+            <input
+                type="text"
+                name="task"
+                id="task"
+                value="{{ task.title }}"
+                maxlength="120"
+                required
+            >
+
+            <label for="subject">Subject</label>
+            <select name="subject" id="subject" required>
+                {% for subject in [
+                    'Mathematics',
+                    'Science',
+                    'English',
+                    'Computer Science',
+                    'Social Studies',
+                    'General',
+                    'Other'
+                ] %}
+                    <option value="{{ subject }}"
+                        {% if task.subject == subject %}selected{% endif %}>
+                        {{ subject }}
+                    </option>
+                {% endfor %}
+            </select>
+
+            <label for="deadline">Deadline</label>
+            <input
+                type="date"
+                name="deadline"
+                id="deadline"
+                value="{{ task.deadline }}"
+                required
+            >
+
+            <label for="priority">Priority</label>
+            <select name="priority" id="priority" required>
+                {% for priority in priorities %}
+                    <option value="{{ priority }}"
+                        {% if task.priority == priority %}selected{% endif %}>
+                        {{ priority }}
+                    </option>
+                {% endfor %}
+            </select>
+
+            <button type="submit" class="add-button">
+                Save Changes
+            </button>
+
+            <a href="{{ url_for('home') }}" class="cancel-button">
+                Cancel and Return
+            </a>
+
+        </form>
+
+    </div>
+
+</div>
+
+</body>
+</html>
