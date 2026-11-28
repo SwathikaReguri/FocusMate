@@ -52,16 +52,14 @@ python app.py
 
 ### 5. Open in your browser
 
-Visit:
+Visit the live application:
 
-http://127.0.0.1:5000/
+[https://focusmate-i9co.onrender.com](https://focusmate-i9co.onrender.com)
 
-> Note: This is a local development address. It works only while the
-> Flask server is running on your computer.
+> Note: The application is hosted on Render. The first request may take a little longer if the free service has been inactive.
 
 ## 👩‍💻 Developer
 
 **Swathika Reguri**
 
-A student productivity project designed to improve study planning, time
-management, and productivity.
+A student productivity project designed to improve study planning, time management, and productivity.
