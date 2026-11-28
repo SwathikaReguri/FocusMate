@@ -1,0 +1,549 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+    <title>FocusMate | Smart Task Manager</title>
+
+    <link rel="stylesheet"
+          href="{{ url_for('static', filename='style.css') }}">
+</head>
+
+<body>
+
+<div class="app-shell">
+
+    <aside class="sidebar">
+
+        <div class="brand">
+            <div class="brand-logo">F</div>
+            <h2>FocusMate</h2>
+        </div>
+
+        <p class="sidebar-label">WORKSPACE</p>
+
+        <nav class="navigation">
+            <a href="#overview" class="nav-link active">⌂ Dashboard</a>
+            <a href="#tasks" class="nav-link">✓ My Tasks</a>
+            <a href="#focus" class="nav-link">◷ Focus Timer</a>
+        </nav>
+
+        <div class="sidebar-tip">
+            <span>DAILY TIP</span>
+            <p>Small steps every day lead to big achievements.</p>
+        </div>
+
+        <div class="sidebar-footer">
+            Your goals, your progress.
+        </div>
+
+    </aside>
+
+
+    <main class="main-content">
+
+        <header class="topbar" id="overview">
+
+            <div>
+                <p class="eyebrow">YOUR PERSONAL STUDY SPACE</p>
+                <h1>Welcome to FocusMate!</h1>
+                <p class="subtitle">
+                    Plan your work. Focus on your goals.
+                </p>
+            </div>
+
+            <div class="date-chip">
+                <span>TODAY</span>
+                <strong id="todayLabel">Today</strong>
+            </div>
+
+        </header>
+
+
+        <!-- Dashboard Statistics -->
+
+        <section class="stats-grid">
+
+            <article class="stat-card">
+                <div class="stat-icon purple">▣</div>
+                <p>Total Tasks</p>
+                <h2>{{ total_tasks }}</h2>
+                <small>Tasks in your planner</small>
+            </article>
+
+            <article class="stat-card">
+                <div class="stat-icon green">✓</div>
+                <p>Completed</p>
+                <h2>{{ completed_tasks }}</h2>
+                <small>Finished tasks</small>
+            </article>
+
+            <article class="stat-card">
+                <div class="stat-icon orange">◷</div>
+                <p>Pending</p>
+                <h2>{{ pending_tasks }}</h2>
+                <small>Tasks remaining</small>
+            </article>
+
+            <article class="stat-card">
+                <div class="stat-icon blue">!</div>
+                <p>Overdue</p>
+                <h2>{{ overdue_tasks }}</h2>
+                <small>Past-deadline tasks</small>
+            </article>
+
+        </section>
+
+
+        <section class="dashboard-grid">
+
+            <!-- Task Manager -->
+
+            <section class="panel" id="tasks">
+
+                <div class="panel-heading">
+                    <div>
+                        <p class="eyebrow">STAY ORGANIZED</p>
+                        <h2>My Study Tasks</h2>
+                    </div>
+
+                    <span class="pending-label">
+                        {{ pending_tasks }} pending
+                    </span>
+                </div>
+
+
+                <!-- Add Task Form -->
+
+                <form method="POST" class="task-form">
+
+                    <div class="form-field">
+                        <label for="task">Task Name</label>
+
+                        <input
+                            type="text"
+                            id="task"
+                            name="task"
+                            placeholder="Enter study task"
+                            maxlength="120"
+                            required
+                        >
+                    </div>
+
+
+                    <div class="form-field">
+                        <label for="subject">Subject</label>
+
+                        <select id="subject" name="subject" required>
+                            <option value="">Select subject</option>
+                            <option>Mathematics</option>
+                            <option>Science</option>
+                            <option>English</option>
+                            <option>Computer Science</option>
+                            <option>Social Studies</option>
+                            <option>General</option>
+                            <option>Other</option>
+                        </select>
+                    </div>
+
+
+                    <div class="form-field">
+                        <label for="deadline">Deadline</label>
+
+                        <input
+                            type="date"
+                            id="deadline"
+                            name="deadline"
+                            required
+                        >
+                    </div>
+
+
+                    <div class="form-field">
+                        <label for="priority">Priority</label>
+
+                        <select id="priority" name="priority" required>
+                            <option value="High">High</option>
+                            <option value="Medium" selected>Medium</option>
+                            <option value="Low">Low</option>
+                        </select>
+                    </div>
+
+
+                    <button type="submit" class="add-button">
+                        + Add Task
+                    </button>
+
+                </form>
+
+
+                <!-- Search and Filter -->
+
+                <form method="GET" action="{{ url_for('home') }}"
+                      class="filter-form">
+
+                    <input
+                        type="search"
+                        name="q"
+                        value="{{ search }}"
+                        placeholder="Search task or subject..."
+                    >
+
+                    <select name="status">
+                        <option value="all"
+                            {% if status == 'all' %}selected{% endif %}>
+                            All Tasks
+                        </option>
+
+                        <option value="pending"
+                            {% if status == 'pending' %}selected{% endif %}>
+                            Pending
+                        </option>
+
+                        <option value="completed"
+                            {% if status == 'completed' %}selected{% endif %}>
+                            Completed
+                        </option>
+
+                        <option value="overdue"
+                            {% if status == 'overdue' %}selected{% endif %}>
+                            Overdue
+                        </option>
+                    </select>
+
+                    <button type="submit" class="filter-button">
+                        Search / Filter
+                    </button>
+
+                    <a href="{{ url_for('home') }}" class="clear-button">
+                        Clear
+                    </a>
+
+                </form>
+
+
+                <!-- Task List -->
+
+                <div class="task-list">
+
+                    {% if tasks %}
+
+                        {% for task in tasks %}
+
+                            <article class="task-item">
+
+                                <div class="task-details">
+
+                                    <div class="task-dot
+                                        {% if task.completed %}
+                                            done-dot
+                                        {% endif %}">
+                                    </div>
+
+                                    <div>
+
+                                        <p class="task-title
+                                            {% if task.completed %}
+                                                is-done
+                                            {% endif %}">
+                                            {{ task.title }}
+                                        </p>
+
+                                        <span class="task-deadline">
+                                            {{ task.subject }}
+                                            · Deadline: {{ task.deadline }}
+                                        </span>
+
+                                        <div class="task-tags">
+
+                                            <span class="priority-tag priority-{{ task.priority|lower }}">
+                                                {{ task.priority }} Priority
+                                            </span>
+
+                                            {% if task.completed %}
+
+                                                <span class="completed-label">
+                                                    Completed
+                                                </span>
+
+                                            {% elif task.deadline < today %}
+
+                                                <span class="overdue-label">
+                                                    Overdue
+                                                </span>
+
+                                            {% else %}
+
+                                                <span class="pending-task-label">
+                                                    Pending
+                                                </span>
+
+                                            {% endif %}
+
+                                        </div>
+
+                                    </div>
+
+                                </div>
+
+
+                                <div class="task-actions">
+
+                                    {% if not task.completed %}
+
+                                        <form method="POST"
+                                              action="{{ url_for('complete_task', task_id=task.id) }}">
+
+                                            <button type="submit"
+                                                    class="complete-button">
+                                                Complete
+                                            </button>
+
+                                        </form>
+
+                                    {% endif %}
+
+
+                                    <a href="{{ url_for('edit_task', task_id=task.id) }}"
+                                       class="edit-button">
+                                        Edit
+                                    </a>
+
+
+                                    <form method="POST"
+                                          action="{{ url_for('delete_task', task_id=task.id) }}"
+                                          onsubmit="return confirm('Delete this task?');">
+
+                                        <button type="submit"
+                                                class="delete-button">
+                                            Delete
+                                        </button>
+
+                                    </form>
+
+                                </div>
+
+                            </article>
+
+                        {% endfor %}
+
+                    {% else %}
+
+                        <div class="empty-state">
+                            <div>📚</div>
+                            <h3>No matching tasks</h3>
+                            <p>Add a task or change your search and filter.</p>
+                        </div>
+
+                    {% endif %}
+
+                </div>
+
+            </section>
+
+
+            <!-- Focus Timer -->
+
+            <section class="panel focus-panel" id="focus">
+
+                <p class="eyebrow">STAY PRODUCTIVE</p>
+                <h2>Focus Timer</h2>
+
+                <p class="focus-description">
+                    One task at a time. Make every minute count.
+                </p>
+
+                <div class="timer-circle">
+
+                    <div class="timer-content">
+                        <span id="modeLabel">Focus Session</span>
+                        <h1 id="timer">25:00</h1>
+                        <small id="timerStatus">Ready when you are</small>
+                    </div>
+
+                </div>
+
+
+                <div class="mode-switch">
+
+                    <button type="button"
+                            id="focusModeButton"
+                            class="mode-button active"
+                            onclick="setMode('focus')">
+                        Focus · 25 min
+                    </button>
+
+                    <button type="button"
+                            id="breakModeButton"
+                            class="mode-button"
+                            onclick="setMode('break')">
+                        Break · 5 min
+                    </button>
+
+                </div>
+
+
+                <div class="timer-controls">
+                    <button type="button"
+                            class="start-button"
+                            onclick="startTimer()">Start</button>
+
+                    <button type="button"
+                            class="secondary-button"
+                            onclick="pauseTimer()">Pause</button>
+
+                    <button type="button"
+                            class="secondary-button"
+                            onclick="resetTimer()">Reset</button>
+                </div>
+
+
+                <div class="session-progress">
+
+                    <div class="progress-heading">
+                        <strong>Daily Focus Goal</strong>
+                        <span id="goalText">0 / 4 sessions</span>
+                    </div>
+
+                    <div class="progress-track"
+                         role="progressbar"
+                         aria-label="Daily focus goal"
+                         aria-valuemin="0"
+                         aria-valuemax="100"
+                         aria-valuenow="0"
+                         id="goalProgress">
+
+                        <div class="progress-fill" id="goalBar"></div>
+
+                    </div>
+
+                    <p class="session-caption">
+                        Completed Focus Sessions:
+                        <strong id="sessionCount">0</strong>
+                    </p>
+
+                </div>
+
+                <div class="streak-cards">
+
+                    <div class="streak-card">
+                        <span class="streak-icon">🔥</span>
+                        <div>
+                            <strong id="currentStreak">0</strong>
+                            <p>Current Streak</p>
+                        </div>
+                    </div>
+
+                    <div class="streak-card">
+                        <span class="streak-icon">🏆</span>
+                        <div>
+                            <strong id="bestStreak">0</strong>
+                            <p>Best Streak</p>
+                        </div>
+                    </div>
+
+                </div>
+                
+
+
+
+            <!-- Custom Focus Settings -->
+            <div class="timer-settings">
+
+            <h3>Customize Your Sessions</h3>
+
+            <div class="duration-fields">
+
+            <label>
+            Focus Minutes
+            <input
+                type="number"
+                id="focusDurationInput"
+                min="1"
+                max="120"
+                value="25"
+            >
+            </label>
+
+            <label>
+                Break Minutes
+               <input
+                  type="number"
+                  id="breakDurationInput"
+                  min="1"
+                  max="30"
+                  value="5"
+            >
+            </label>
+
+            </div>
+
+                 <button
+                     type="button"
+                     class="add-button"
+                     onclick="applyTimerSettings()">
+                     Apply Settings
+                 </button>
+
+                 <label class="auto-break-option">
+                       <input type="checkbox" id="autoBreak" checked>
+                       Suggest breaks automatically
+                 </label>
+
+                </div>
+
+
+                <!-- Weekly Study Goal -->
+               <div class="weekly-progress">
+
+                <h3>Weekly Focus Goal</h3>
+
+                <div class="progress-heading">
+                    <strong>Weekly Sessions</strong>
+                    <span id="weeklyGoalText">0 / 20 sessions</span>
+                </div>
+
+                <div class="progress-track">
+                <div class="progress-fill" id="weeklyGoalBar"></div>
+                </div>
+
+                <h4>Your Weekly Activity</h4>
+
+                <div id="weeklyCalendar" class="weekly-calendar"></div>
+
+                </div>
+
+
+                <!-- Focus Session History -->
+                <div class="history-section">
+
+                <h3>Recent Focus Sessions</h3>
+
+                <ul id="sessionHistory" class="session-history">
+                   <li>No sessions completed yet.</li>
+                </ul>
+
+         </div>
+  
+            </section>
+
+        </section>
+
+
+        <footer class="footer">
+            <p>FocusMate © 2026 | Your goals, your progress.</p>
+        </footer>
+
+    </main>
+
+</div>
+
+<script src="{{ url_for('static', filename='timer.js') }}"></script>
+
+</body>
+</html>
+
+
+
